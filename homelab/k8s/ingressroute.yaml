@@ -26,6 +26,10 @@ metadata:
 spec:
   secretName: puck-leopaska-tls
   dnsNames: [puck.leopaska.xyz]
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
   issuerRef:
     name: letsencrypt-prod
     kind: ClusterIssuer
