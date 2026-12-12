@@ -56,10 +56,11 @@ RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
  && apt-get install -y --no-install-recommends gh \
  && rm -rf /var/lib/apt/lists/*
 
-# Preserve paths used by the gateway, migration init container, and state PVC.
-COPY --from=build /app/src/agents/templates /app/src/agents/templates
+# The upstream runtime already includes docs/reference/templates, the release's
+# workspace template source. Keep the gateway and migration container's paths.
 WORKDIR /opt
-RUN mv /app /opt/openclaw \
+RUN test -s /app/docs/reference/templates/AGENTS.md \
+ && mv /app /opt/openclaw \
  && ln -s /opt/openclaw /app \
  && mkdir -p /root/.openclaw/workspace /root/.openclaw/skills /data
 
