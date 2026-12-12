@@ -46,22 +46,26 @@ See `config/SOUL.md` for the full persona.
 Provided by `puck-secrets` SealedSecret in `agents-shared` namespace.
 See `config/openclaw.json` for the full reference.
 
-## Build locally
+## Release delivery
 
-```bash
-git clone https://github.com/l3ocifer/puck-openclaw
-cd puck-openclaw
-git remote add upstream https://github.com/openclaw/openclaw.git
-docker build -f homelab/Dockerfile \
-  -t ghcr.io/l3ocifer/puck-openclaw:dev .
+Forgejo builds the upstream stable release from a SHA-256-verified source archive.
+`homelab/image/prepare-release.sh` applies the small A2A patch, then appends the
+homelab tools and configuration validation to the release Dockerfile. Both the
+PR check and main publisher use that same context. Argo CD owns the image
+deployment. The checked-in workload remains at zero replicas.
+
+To inspect or test a prepared context, run the command below with a path that
+does not yet exist. Pass a second argument to use a cached archive with the
+same checksum.
+
+```sh
+sh homelab/image/prepare-release.sh /tmp/openclaw-release-context
 ```
 
-## Sync from upstream
-
-```bash
-git fetch upstream
-git merge upstream/main          # or use the weekly auto-PR from CI
-```
+On a release update, use the official stable tag's full commit ID and verified
+archive digest. Adjust `homelab/image/openclaw-release.patch` for that release,
+and let the PR build validate the final configuration and A2A fixture before
+publishing. A change to the old fork source does not change the release image.
 
 ## License
 
