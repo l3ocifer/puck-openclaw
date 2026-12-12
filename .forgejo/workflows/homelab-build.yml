@@ -68,7 +68,9 @@ jobs:
           docker save "$tag" -o "$scratch/image.tar"
           printf '%s' "$PACKAGE_TOKEN" | skopeo login --authfile "$scratch/auth.json" \
             --tls-verify=false --username leo --password-stdin "$REGISTRY_INTERNAL"
+          # Repeated layers can race each other in Forgejo's blob index.
+          # Serialize each copy and stop before promotion if the immutable push fails.
           for target in "$GITHUB_SHA" homelab; do
-            skopeo copy --authfile "$scratch/auth.json" --dest-tls-verify=false \
+            skopeo copy --image-parallel-copies 1 --retry-times 2 --authfile "$scratch/auth.json" --dest-tls-verify=false \
               "docker-archive:$scratch/image.tar:$tag" "docker://${REGISTRY_INTERNAL}/${IMAGE_NAME}:$target"
           done
